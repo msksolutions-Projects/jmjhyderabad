@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { renderWithProviders } from "@/test/utils";
+import type * as PdfPreview from "./pdfPreview";
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), patch: vi.fn() }));
 vi.mock("./adminApi", () => ({ default: api, adminApi: api }));
@@ -19,7 +20,7 @@ vi.mock("./authService", () => ({ default: auth, authService: auth }));
 
 // pdf.js needs a real browser; here we only check what the page does with its result.
 const pdf = vi.hoisted(() => ({ readPdf: vi.fn() }));
-vi.mock("./pdfPreview", async (original) => ({ ...(await original<typeof import("./pdfPreview")>()), readPdf: pdf.readPdf }));
+vi.mock("./pdfPreview", async (original) => ({ ...(await original<typeof PdfPreview>()), readPdf: pdf.readPdf }));
 
 import AdminRoot from "./AdminRoot";
 import AdminLayout from "./AdminLayout";

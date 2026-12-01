@@ -5,7 +5,6 @@ import { Seo } from "@/components/seo/Seo";
 import { organizationSchema } from "@/components/seo/schema";
 import { Icon } from "@/components/ui/Icon";
 import { HeroSlider } from "@/features/home/HeroSlider";
-import { ProvinceAssemblyAnnouncement } from "@/features/home/ProvinceAssemblyAnnouncement";
 import { presence, presenceTotal } from "@/features/home/presence";
 import { featuredAlbums } from "@/features/gallery/albums";
 import { fetchUploadedPhotos, UPLOADS_ID } from "@/features/gallery/gallery.service";
@@ -309,8 +308,6 @@ export function HomePage() {
         path="/"
         jsonLd={organizationSchema}
       />
-
-      <ProvinceAssemblyAnnouncement />
 
       {/* Full-width photo banner — no empty coloured side panels. */}
       <section className="hero-carousel-section">
