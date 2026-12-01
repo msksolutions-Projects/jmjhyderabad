@@ -7,7 +7,8 @@ import { LoadingSkeleton } from "@/components/feedback/LoadingSkeleton";
 import { Seo } from "@/components/seo/Seo";
 import { Icon } from "@/components/ui/Icon";
 import { formatBytes } from "@/features/publications/publications.service";
-import { fetchIssues, issueLinks, type Kind } from "@/features/newsflash/newsflash";
+import { fetchIssues, fetchUploadedIssues, issueLinks, type Kind } from "@/features/newsflash/newsflash";
+import { downloadFile } from "@/lib/download";
 
 
 const pages: Record<Kind, { title: string; path: string; description: string }> = {
@@ -30,6 +31,14 @@ export function NewsFlashPage({ kind }: { kind: Kind }) {
     queryFn: ({ signal }) => fetchIssues(kind, signal),
     staleTime: 10 * 60 * 1000,
   });
+  // News Flash issues added through the admin: shown first (newest). The earlier issues show without waiting for them.
+  const { data: uploaded = [] } = useQuery({
+    queryKey: ["newsflash-uploaded"],
+    queryFn: ({ signal }) => fetchUploadedIssues(signal),
+    enabled: kind === "newsflash",
+    retry: 1,
+  });
+  const issues = data ? [...(kind === "newsflash" ? uploaded : []), ...data] : undefined;
 
   return (
     <>
@@ -38,18 +47,18 @@ export function NewsFlashPage({ kind }: { kind: Kind }) {
       <PageShell>
         {isPending && <LoadingSkeleton rows={3} height={200} />}
         {isError && <ErrorState title="This list did not load" message={(error as Error).message} onRetry={() => void refetch()} />}
-        {data && data.length === 0 && (
+        {issues && issues.length === 0 && (
           <EmptyState icon="file" title={`${page.title} issues will appear here`} description="The first issue is being prepared and will be published soon." />
         )}
-        {data && data.length > 0 && (
+        {issues && issues.length > 0 && (
           <>
             <h2 className="visually-hidden">{page.title} issues</h2>
             <ul className="reset-list flash-grid">
-              {data.map((issue) => {
+              {issues.map((issue) => {
                 const links = issueLinks(issue);
                 const available = Boolean(issue.file) && issue.status !== "pending";
                 return (
-                  <li key={issue.title}>
+                  <li key={issue.key ?? issue.title}>
                     <article className="flash-card">
                       {available ? <a className="flash-card__cover" href={links.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${issue.title} (PDF)`}>
                         {links.cover ? (
@@ -83,7 +92,12 @@ export function NewsFlashPage({ kind }: { kind: Kind }) {
                           <a className="btn btn--sm" href={links.view} target="_blank" rel="noopener noreferrer">
                             <Icon name="eye" /> View PDF
                           </a>
-                          <a className="btn btn--sm btn--outline" href={links.download} download>
+                          <a
+                            className="btn btn--sm btn--outline"
+                            href={links.download}
+                            download={issue.downloadName ?? true}
+                            onClick={(event) => void downloadFile(event, links.download, issue.downloadName ?? `${issue.title}.pdf`)}
+                          >
                             <Icon name="download" /> Download
                           </a>
                         </div> : <p className="flash-card__pending-note">This issue will be available when its PDF is supplied.</p>}

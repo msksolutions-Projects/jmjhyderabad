@@ -101,6 +101,8 @@ test('visitors cannot change anything', async () => {
     ['get', '/api/v1/contact'],
     ['get', '/api/v1/admin/stats'],
     ['post', '/api/v1/safeguarding'],
+    ['post', '/api/v1/newsflash'],
+    ['delete', '/api/v1/newsflash/64b000000000000000000000'],
     ['delete', '/api/v1/safeguarding/64b000000000000000000000'],
   ]) {
     const res = await request(app)[method](path).send({});
@@ -309,6 +311,35 @@ test('safeguarding documents: add, edit, delete; visitors see published only', a
   assert.equal(res.status, 404);
   res = await request(app).get(new URL(cover.url).pathname);
   assert.equal(res.status, 404);
+});
+
+test('news flash issues: add, edit, delete; visitors see published only', async () => {
+  let res = await request(app).post('/api/v1/uploads').set(auth()).attach('file', Buffer.from('%PDF-1.4 news flash'), { filename: 'News Flash 7.pdf', contentType: 'application/pdf' });
+  const pdf = res.body.data;
+
+  res = await request(app).post('/api/v1/newsflash').set(auth()).send({ title: 'News Flash 7', description: 'January – March 2026', pages: 8, status: 'published', attachments: [pdf] });
+  assert.equal(res.status, 201);
+  const issue = res.body.data;
+  res = await request(app).post('/api/v1/newsflash').set(auth()).send({ title: 'News Flash 8', status: 'draft', attachments: [pdf] });
+  const draft = res.body.data;
+
+  res = await request(app).get('/api/v1/newsflash').query({ status: '', limit: 100 });
+  assert.deepEqual(res.body.data.map((d) => d.title), ['News Flash 7']);
+  assert.equal(res.body.data[0].description, 'January – March 2026');
+
+  res = await request(app).post('/api/v1/newsflash').send({ title: 'Sneaky', attachments: [pdf] });
+  assert.equal(res.status, 401, 'visitors cannot add issues');
+  res = await request(app).post('/api/v1/newsflash').set(auth()).send({ title: 'No file', attachments: [] });
+  assert.equal(res.status, 400);
+
+  res = await request(app).put(`/api/v1/newsflash/${issue._id}`).set(auth()).send({ title: 'News Flash 7 — Jubilee Special' });
+  assert.equal(res.body.data.title, 'News Flash 7 — Jubilee Special');
+
+  await request(app).delete(`/api/v1/newsflash/${draft._id}`).set(auth());
+  res = await request(app).delete(`/api/v1/newsflash/${issue._id}`).set(auth());
+  assert.equal(res.status, 200);
+  res = await request(app).get('/api/v1/newsflash');
+  assert.equal(res.body.data.length, 0);
 });
 
 test('account locks for 15 minutes after 5 wrong passwords', async () => {

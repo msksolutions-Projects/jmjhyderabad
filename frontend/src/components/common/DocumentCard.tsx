@@ -1,38 +1,6 @@
-import type { MouseEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { formatBytes } from "@/features/publications/publications.service";
-
-const fromOtherSite = (url: string) => {
-  try {
-    return new URL(url, window.location.href).origin !== window.location.origin;
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Browsers ignore the `download` attribute for files on another site (e.g. PDFs added through the admin,
- * which are stored on Cloudinary) and simply open them. Fetch such a file and save it instead;
- * if that is not possible, open it in a new tab.
- */
-async function saveFromOtherSite(event: MouseEvent<HTMLAnchorElement>, file: string, name: string) {
-  if (!fromOtherSite(file)) return; // files on this website download normally
-  event.preventDefault();
-  try {
-    const response = await fetch(file);
-    if (!response.ok) throw new Error(String(response.status));
-    const url = URL.createObjectURL(await response.blob());
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  } catch {
-    window.open(file, "_blank", "noopener");
-  }
-}
+import { downloadFile } from "@/lib/download";
 
 /**
  * A downloadable PDF. With a `thumbnail` (an image of the first page) the card shows the page preview
@@ -89,7 +57,7 @@ export function DocumentCard({
           className="btn btn--sm btn--outline"
           href={file}
           download={saveAs}
-          onClick={(event) => void saveFromOtherSite(event, file, saveAs)}
+          onClick={(event) => void downloadFile(event, file, saveAs)}
           aria-label={`Download ${title}`}
         >
           <Icon name="download" /> Download

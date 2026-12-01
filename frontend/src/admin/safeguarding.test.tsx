@@ -24,6 +24,7 @@ vi.mock("./pdfPreview", async (original) => ({ ...(await original<typeof import(
 import AdminRoot from "./AdminRoot";
 import AdminLayout from "./AdminLayout";
 import { AdminSafeguardingPage } from "./AdminSafeguardingPage";
+import { AdminNewsFlashPage } from "./AdminNewsFlashPage";
 
 const existing = {
   _id: "s1",
@@ -38,16 +39,17 @@ const existing = {
   createdAt: "2026-11-20T10:00:00Z",
 };
 
-function renderPage() {
+function renderPage(path = "/admin/safeguarding") {
   return renderWithProviders(
     <Routes>
       <Route path="/admin" element={<AdminRoot />}>
         <Route element={<AdminLayout />}>
           <Route path="safeguarding" element={<AdminSafeguardingPage />} />
+          <Route path="news-flash" element={<AdminNewsFlashPage />} />
         </Route>
       </Route>
     </Routes>,
-    { initialEntries: ["/admin/safeguarding"] },
+    { initialEntries: [path] },
   );
 }
 
@@ -124,5 +126,39 @@ describe("Admin → Safeguarding", () => {
     await user.upload(screen.getByLabelText("Choose a PDF"), big);
     expect(await screen.findByText(/larger than 10 MB/)).toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalled();
+  });
+});
+
+describe("Admin → News Flash", () => {
+  it("is in the sidebar after Safeguarding and publishes an issue with its date", async () => {
+    const user = userEvent.setup();
+    api.get.mockImplementation(() => Promise.resolve({ data: { data: [] } }));
+    pdf.readPdf.mockResolvedValue({ pages: 8, cover: new Blob(["cover"], { type: "image/webp" }) });
+    const uploadedPdf = { name: "News Flash 7.pdf", url: "https://files.example.org/nf7.pdf", kind: "pdf", size: 4_000_000, publicId: "nf7.pdf", resourceType: "raw" };
+    const uploadedCover = { name: "news-flash-7-cover.webp", url: "https://files.example.org/nf7.webp", kind: "image", publicId: "nf7", resourceType: "image" };
+    api.post.mockImplementation((path: string, body: FormData) =>
+      Promise.resolve({ data: { success: true, data: path === "/uploads" ? ((body.get("file") as File).type === "application/pdf" ? uploadedPdf : uploadedCover) : undefined } }),
+    );
+
+    renderPage("/admin/news-flash");
+    expect(await screen.findByRole("heading", { name: "News Flash", level: 1 })).toBeInTheDocument();
+    const links = screen.getAllByRole("link").map((a) => a.textContent?.trim());
+    expect(links.indexOf("News Flash")).toBe(links.indexOf("Safeguarding") + 1);
+
+    await user.click((await screen.findAllByRole("button", { name: /add issue/i }))[0]!);
+    await user.upload(screen.getByLabelText("Choose a PDF"), new File(["%PDF-1.4"], "News Flash 7.pdf", { type: "application/pdf" }));
+    expect(await screen.findByRole("link", { name: "News Flash 7.pdf" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Title/)).toHaveValue("News Flash 7");
+    expect(screen.getByLabelText(/^Date or period/)).toHaveValue("");
+    await user.type(screen.getByLabelText(/^Date or period/), "January – March 2026");
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/newsflash",
+        { title: "News Flash 7", description: "January – March 2026", status: "published", pages: 8, attachments: [uploadedPdf, uploadedCover] },
+        undefined,
+      ),
+    );
   });
 });

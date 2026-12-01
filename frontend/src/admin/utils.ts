@@ -80,7 +80,8 @@ export function firstName(name?: string) {
   return rest[0] ?? "Administrator";
 }
 
-export interface SafeguardingItem {
+/** A PDF added through the admin: a Safeguarding document or a News Flash issue. */
+export interface PdfDocItem {
   _id: string;
   title: string;
   description?: string;
