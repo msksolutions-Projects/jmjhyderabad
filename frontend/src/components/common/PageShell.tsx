@@ -34,6 +34,9 @@ function SectionSidebar({ pathname }: { pathname: string }) {
         <a className="btn btn--light btn--sm" href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>
           <Icon name="phone" /> {site.phone}
         </a>
+        <a className="btn btn--light btn--sm" href={`tel:${site.alternatePhone.replace(/[^\d+]/g, "")}`} style={{ marginTop: 8 }}>
+          <Icon name="phone" /> {site.alternatePhone}
+        </a>
         <Link className="btn btn--ghost-light btn--sm" to="/contact" style={{ marginTop: 8 }}>
           Write to us
         </Link>

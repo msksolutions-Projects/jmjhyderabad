@@ -11,7 +11,7 @@ export const organizationSchema = {
   url: SITE_URL,
   logo: `${SITE_URL}/brand/jmj-logo.png`,
   email: site.email,
-  telephone: site.phone,
+  telephone: [site.phone, site.alternatePhone],
   address: {
     "@type": "PostalAddress",
     streetAddress: "Jyothinilayam, 6-3-900 Somajiguda, Rajbhavan Road, Street No. 9",

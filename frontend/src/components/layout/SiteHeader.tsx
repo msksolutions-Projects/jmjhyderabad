@@ -258,6 +258,9 @@ function MobileDrawer({
           <a href={tel(site.phone)}>
             <Icon name="phone" /> {site.phone}
           </a>
+          <a href={tel(site.alternatePhone)}>
+            <Icon name="phone" /> {site.alternatePhone}
+          </a>
           <a href={`mailto:${site.email}`}>
             <Icon name="mail" /> {site.email}
           </a>
