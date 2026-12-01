@@ -440,3 +440,16 @@ a.a-file__name:hover { text-decoration: underline; }
 @media (max-width: 480px) { .a-bulk__album { grid-template-columns: 1fr; gap: 4px; } }
 
 .a-auth__card .a-auth__brand span { color: #86621a; }
+
+/* ---------- Safeguarding documents ---------- */
+.a-sg-row { display: flex; gap: 12px; align-items: center; }
+.a-sg-thumb { flex: none; width: 42px; height: 56px; border-radius: 6px; object-fit: cover; object-position: top; border: 1px solid var(--a-line); background: #fff; }
+.a-sg-thumb--icon { display: grid; place-items: center; color: var(--a-brand); background: var(--a-accent-50); }
+.a-sg-thumb--icon svg { width: 20px; height: 20px; }
+.a-sg-file { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border: 1px solid var(--a-line); border-radius: 12px; background: var(--a-surface); }
+.a-sg-file > img { flex: none; width: 96px; aspect-ratio: 636 / 900; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--a-line); background: #fff; }
+.a-sg-file__icon { flex: none; width: 96px; aspect-ratio: 636 / 900; display: grid; place-items: center; border-radius: 6px; background: var(--a-accent-50); color: var(--a-brand); }
+.a-sg-file__icon svg { width: 32px; height: 32px; }
+.a-sg-file__info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.a-sg-file__info a { font-weight: 700; color: var(--a-brand); overflow-wrap: anywhere; }
+.a-sg-file__info span { font-size: 0.84rem; color: var(--a-ink-2); }

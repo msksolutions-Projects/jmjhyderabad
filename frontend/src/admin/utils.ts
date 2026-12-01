@@ -80,6 +80,18 @@ export function firstName(name?: string) {
   return rest[0] ?? "Administrator";
 }
 
+export interface SafeguardingItem {
+  _id: string;
+  title: string;
+  description?: string;
+  pages?: number;
+  status: string;
+  /** The PDF (kind "pdf") and, if made, its first-page cover picture (kind "image"). */
+  attachments?: Attachment[];
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface ContactMessage {
   _id: string;
   reference: string;

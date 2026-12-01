@@ -56,14 +56,16 @@ export function Toolbar({
           <Icon name="search" />
           <input className="a-input" type="search" placeholder={placeholder} aria-label={placeholder} value={query} onChange={(e) => onQuery(e.target.value)} />
         </div>
-        <select className="a-select" style={{ width: "auto", minWidth: 150 }} aria-label="Filter by category" value={category} onChange={(e) => onCategory(e.target.value)}>
-          <option value="all">All categories</option>
-          {categories.map((c) => (
-            <option key={c} value={c}>
-              {c.replace(/-/g, " ")}
-            </option>
-          ))}
-        </select>
+        {categories.length > 0 && (
+          <select className="a-select" style={{ width: "auto", minWidth: 150 }} aria-label="Filter by category" value={category} onChange={(e) => onCategory(e.target.value)}>
+            <option value="all">All categories</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c.replace(/-/g, " ")}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
     </div>
   );

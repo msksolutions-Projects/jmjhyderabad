@@ -2,7 +2,7 @@
  * The JMJ Hyderabad Province API (Express app). Started by server.js; also used directly by the tests.
  *
  * Public (visitors): read published news, notices and gallery photos; send the contact form.
- * Admins (signed in): create, edit and delete news, notices and photos; upload files; read messages.
+ * Admins (signed in): create, edit and delete news, notices, photos and safeguarding PDFs; upload files; read messages.
  */
 const express = require('express');
 const cors = require('cors');
@@ -18,6 +18,7 @@ const noticeRoutes = require('./routes/notices');
 const galleryRoutes = require('./routes/gallery');
 const uploadRoutes = require('./routes/uploads');
 const contactRoutes = require('./routes/contact');
+const safeguardingRoutes = require('./routes/safeguarding');
 const adminRoutes = require('./routes/admin');
 
 /** Websites allowed to use this API: the defaults plus CORS_ORIGINS (comma-separated). */
@@ -80,6 +81,7 @@ function createApp() {
   app.use('/api/v1/gallery', galleryRoutes);
   app.use('/api/v1/uploads', uploadRoutes);
   app.use('/api/v1/contact', contactRoutes);
+  app.use('/api/v1/safeguarding', safeguardingRoutes);
   app.use('/api/v1/admin', adminRoutes);
 
   app.get('/api/v1/health', (req, res) => {

@@ -13,6 +13,7 @@ const links: { to: string; label: string; icon: IconName }[] = [
   { to: "/admin/notices", label: "Notices", icon: "bell" },
   { to: "/admin/gallery", label: "Gallery", icon: "image" },
   { to: "/admin/messages", label: "Messages", icon: "mail" },
+  { to: "/admin/safeguarding", label: "Safeguarding", icon: "shield" },
 ];
 
 const titles: Record<string, string> = {
@@ -21,6 +22,7 @@ const titles: Record<string, string> = {
   "/admin/notices": "Notices",
   "/admin/gallery": "Gallery",
   "/admin/messages": "Messages",
+  "/admin/safeguarding": "Safeguarding",
   "/admin/account": "Account",
 };
 

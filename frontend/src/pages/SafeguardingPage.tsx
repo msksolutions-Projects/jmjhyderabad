@@ -1,16 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PageShell } from "@/components/common/PageShell";
 import { DocumentCard } from "@/components/common/DocumentCard";
 import { Seo } from "@/components/seo/Seo";
 import { safeguardingDocuments } from "@/data/safeguardingDocuments";
+import { fetchSafeguardingDocs } from "@/features/safeguarding/safeguarding.service";
 
 export function SafeguardingPage() {
+  // Documents added later through Admin → Safeguarding. If the server is unreachable, the five official ones still show.
+  const { data: uploaded = [] } = useQuery({
+    queryKey: ["public-safeguarding"],
+    queryFn: ({ signal }) => fetchSafeguardingDocs(signal),
+    retry: 1,
+  });
+
   return (
     <>
       <Seo
         title="Safeguarding Policy and Forms"
-        description="Approved safeguarding policy and the four annexure forms supplied by JMJ Hyderabad Province."
+        description="Approved safeguarding policy, annexure forms and other safeguarding documents of JMJ Hyderabad Province."
         path="/ministries/safeguarding"
       />
       <PageHeader
@@ -21,7 +30,7 @@ export function SafeguardingPage() {
       />
       <PageShell>
         <p className="text-muted" style={{ maxWidth: 760 }}>
-          All five documents are available to view or download as PDFs. These are the documents supplied by the
+          All documents are available to view or download as PDFs. These are the documents supplied by the
           Province for publication; their content has not been changed.
         </p>
         <p className="text-muted" style={{ maxWidth: 760 }}>
@@ -34,6 +43,11 @@ export function SafeguardingPage() {
           {safeguardingDocuments.map((document) => (
             <li key={document.file}>
               <DocumentCard title={document.title} file={document.file} bytes={document.bytes} description={document.description} thumbnail={document.thumbnail} />
+            </li>
+          ))}
+          {uploaded.map((document) => (
+            <li key={document.key}>
+              <DocumentCard title={document.title} file={document.file} bytes={document.bytes} description={document.description} thumbnail={document.thumbnail} downloadName={document.downloadName} />
             </li>
           ))}
         </ul>

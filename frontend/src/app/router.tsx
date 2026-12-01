@@ -46,6 +46,7 @@ const AdminNoticesPage = named(() => import("@/admin/AdminNoticesPage"), "AdminN
 const AdminGalleryPage = named(() => import("@/admin/AdminGalleryPage"), "AdminGalleryPage");
 const AdminMessagesPage = named(() => import("@/admin/AdminMessagesPage"), "AdminMessagesPage");
 const AdminAccountPage = named(() => import("@/admin/AdminAccountPage"), "AdminAccountPage");
+const AdminSafeguardingPage = named(() => import("@/admin/AdminSafeguardingPage"), "AdminSafeguardingPage");
 
 const wrap = (node: ReactNode) => <Suspense fallback={<RouteLoader />}>{node}</Suspense>;
 const content = (slug: string) => wrap(<ContentPage slug={slug} />);
@@ -145,6 +146,7 @@ export const router = createBrowserRouter([
           { path: "notices", element: wrap(<AdminNoticesPage />) },
           { path: "gallery", element: wrap(<AdminGalleryPage />) },
           { path: "messages", element: wrap(<AdminMessagesPage />) },
+          { path: "safeguarding", element: wrap(<AdminSafeguardingPage />) },
           { path: "account", element: wrap(<AdminAccountPage />) },
           { path: "*", element: <Navigate to="/admin/dashboard" replace /> },
         ],

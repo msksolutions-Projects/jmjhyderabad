@@ -100,6 +100,8 @@ test('visitors cannot change anything', async () => {
     ['post', '/api/v1/uploads'],
     ['get', '/api/v1/contact'],
     ['get', '/api/v1/admin/stats'],
+    ['post', '/api/v1/safeguarding'],
+    ['delete', '/api/v1/safeguarding/64b000000000000000000000'],
   ]) {
     const res = await request(app)[method](path).send({});
     assert.equal(res.status, 401, `${method.toUpperCase()} ${path} should need sign-in`);
@@ -261,6 +263,52 @@ test('contact form and messages inbox', async () => {
 
   res = await request(app).delete(`/api/v1/contact/${id}`).set(auth());
   assert.equal(res.status, 200);
+});
+
+test('safeguarding documents: add, edit, delete; visitors see published only', async () => {
+  // The admin screen uploads the PDF and its first-page picture first, then saves the document.
+  let res = await request(app).post('/api/v1/uploads').set(auth()).attach('file', Buffer.from('%PDF-1.4 annexure'), { filename: 'Annexure 5.pdf', contentType: 'application/pdf' });
+  const pdf = res.body.data;
+  res = await request(app).post('/api/v1/uploads').set(auth()).attach('file', PNG, { filename: 'annexure-5-cover.png', contentType: 'image/png' });
+  const cover = res.body.data;
+
+  res = await request(app).post('/api/v1/safeguarding').set(auth()).send({ title: 'Annexure 5', description: 'Form', status: 'published', attachments: [] });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.message, 'Please upload the PDF document.');
+
+  res = await request(app)
+    .post('/api/v1/safeguarding')
+    .set(auth())
+    .send({ title: 'Annexure 5 — Visitor Register', description: 'Visitor register · 2 pages', pages: 2, status: 'published', attachments: [pdf, cover] });
+  assert.equal(res.status, 201);
+  const doc = res.body.data;
+  assert.equal(doc.pages, 2);
+  assert.deepEqual(doc.attachments.map((a) => a.kind), ['pdf', 'image']);
+
+  res = await request(app).post('/api/v1/safeguarding').set(auth()).send({ title: 'Draft form', status: 'draft', attachments: [pdf] });
+  assert.equal(res.status, 201);
+  const draft = res.body.data;
+
+  res = await request(app).get('/api/v1/safeguarding').query({ status: '', limit: 100 });
+  assert.deepEqual(res.body.data.map((d) => d.title), ['Annexure 5 — Visitor Register']);
+  res = await request(app).get('/api/v1/safeguarding').set(auth()).query({ status: '', limit: 100 });
+  assert.equal(res.body.data.length, 2);
+
+  res = await request(app).post('/api/v1/safeguarding').send({ title: 'Sneaky', attachments: [pdf] });
+  assert.equal(res.status, 401, 'visitors cannot add documents');
+
+  res = await request(app).put(`/api/v1/safeguarding/${doc._id}`).set(auth()).send({ description: 'Visitor register form · 2 pages' });
+  assert.equal(res.body.data.description, 'Visitor register form · 2 pages');
+
+  // Deleting removes the stored PDF and cover as well.
+  await request(app).delete(`/api/v1/safeguarding/${draft._id}`).set(auth());
+  res = await request(app).delete(`/api/v1/safeguarding/${doc._id}`).set(auth());
+  assert.equal(res.status, 200);
+  await new Promise((r) => setTimeout(r, 100));
+  res = await request(app).get(new URL(pdf.url).pathname);
+  assert.equal(res.status, 404);
+  res = await request(app).get(new URL(cover.url).pathname);
+  assert.equal(res.status, 404);
 });
 
 test('account locks for 15 minutes after 5 wrong passwords', async () => {
