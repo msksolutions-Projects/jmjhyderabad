@@ -1,8 +1,9 @@
 /**
- * Prayers of the Congregation, shown as the supplied designed prayer cards (prayer0 – prayer6), in that order.
+ * Prayers of the Congregation, shown as the supplied designed prayer cards (prayer1 – prayer6), in that order.
+ * The Province cover card (Holy Family) is shown beside the Prayer for Vocations card in one framed picture (prayer6-combined).
  * Where a card carries a prayer, its text is kept here as well, so it can be read aloud by screen readers,
  * found by search and opened below the card with "Read the prayer as text".
- * Cards without a prayer (the cover card and the short life of Mary Glowrey) have an empty `text` list,
+ * Cards without a prayer (the short life of Mary Glowrey) have an empty `text` list,
  * and no "Read the prayer as text" button is shown for them.
  */
 export interface PrayerCard {
@@ -17,19 +18,16 @@ export interface PrayerCard {
   /** Language of the card text, when it is not English (for example "te" for Telugu). */
   lang?: string;
   text: string[];
+  /**
+   * The prayer is printed on the card itself, so the text is not shown again beside it.
+   * It stays in the page (hidden on screen) for screen readers and search.
+   */
+  textOnCard?: boolean;
+  /** Optional tall version for phones (under 600 px wide), used where a wide card would be too small to read. */
+  phone?: { image: string; width: number; height: number };
 }
 
 export const prayerCards: PrayerCard[] = [
-  {
-    id: "congregation-jesus-mary-joseph-hyderabad-province",
-    title: "Congregation Jesus Mary Joseph, Hyderabad Province",
-    image: "/media/prayers/prayer0.webp",
-    imageMd: "/media/prayers/prayer0-md.webp",
-    width: 1080,
-    height: 1350,
-    alt: "Card: Congregation Jesus Mary Joseph, Hyderabad Province, with a painting of the Holy Family",
-    text: [],
-  },
   {
     id: "prayer-to-jesus-mary-joseph",
     title: "Prayer to Jesus Mary Joseph",
@@ -112,11 +110,13 @@ export const prayerCards: PrayerCard[] = [
   {
     id: "prayer-for-vocations",
     title: "Prayer for Vocations",
-    image: "/media/prayers/prayer6.webp",
-    imageMd: "/media/prayers/prayer6-md.webp",
-    width: 1080,
-    height: 1350,
-    alt: "Prayer card: Prayer for Vocations",
+    image: "/media/prayers/prayer6-combined.webp",
+    imageMd: "/media/prayers/prayer6-combined-md.webp",
+    width: 2252,
+    height: 1422,
+    alt: "Two cards side by side in a gold frame: on the left, Congregation Jesus Mary Joseph, Hyderabad Province, with a painting of the Holy Family; on the right, the Prayer for Vocations",
+    textOnCard: true,
+    phone: { image: "/media/prayers/prayer6-combined-phone.webp", width: 800, height: 1939 },
     text: [
       "Almighty and Ever-Living God, the One who plants the seeds of faith and purpose in every heart, we humbly implore You to send forth more laborers into Your vineyard. Ignite within the hearts of many young men and women a fervent desire to answer Your radical call to consecrated life and grant them the courage to respond with generosity.",
       "May they be filled with Your Holy Spirit and inspire them to embrace a life of poverty, chastity, and obedience for the sake of the Kingdom.",

@@ -5,16 +5,21 @@ import { prayerCards, type PrayerCard } from "@/data/prayerCards";
 function CardImage({ card, sizes }: { card: PrayerCard; sizes: string }) {
   return (
     <a className="prayer-card__image" href={card.image} target="_blank" rel="noopener noreferrer">
-      <img
-        src={card.imageMd}
-        srcSet={`${card.imageMd} 800w, ${card.image} ${card.width}w`}
-        sizes={sizes}
-        width={card.width}
-        height={card.height}
-        loading="lazy"
-        decoding="async"
-        alt={card.alt}
-      />
+      <picture>
+        {card.phone && (
+          <source media="(max-width: 599px)" srcSet={card.phone.image} width={card.phone.width} height={card.phone.height} />
+        )}
+        <img
+          src={card.imageMd}
+          srcSet={`${card.imageMd} 800w, ${card.image} ${card.width}w`}
+          sizes={sizes}
+          width={card.width}
+          height={card.height}
+          loading="lazy"
+          decoding="async"
+          alt={card.alt}
+        />
+      </picture>
       <span className="visually-hidden"> (opens full size in a new tab)</span>
     </a>
   );
@@ -22,43 +27,37 @@ function CardImage({ card, sizes }: { card: PrayerCard; sizes: string }) {
 
 /**
  * Prayers of the Congregation.
- * The first card (the Province cover card) is shown on its own, as a card.
- * Every other card follows as a prayer section: a heading, the prayer text on the left and the
- * card picture on the right. A card without a prayer (the short life of Mary Glowrey) shows only its picture.
+ * Each card is a prayer section: a heading, the prayer text on the left and the card picture on the right.
+ * A card without a prayer (the short life of Mary Glowrey), or one whose prayer is printed on the card
+ * itself (Prayer for Vocations), shows only its picture, centred; the printed text stays hidden on screen
+ * for screen readers and search.
  */
 export function PrayerCards() {
-  const [cover, ...prayers] = prayerCards;
   return (
     <>
       <p className="prayer-cards__intro">
         The prayers that unite the Sisters of Jesus Mary Joseph across our communities. Select a card to view it in full size.
       </p>
 
-      {cover && (
-        <section id={cover.id} className="prayer-cover" aria-labelledby={`${cover.id}-title`}>
-          <CardImage card={cover} sizes="(min-width: 700px) 420px, 92vw" />
-          <h2 id={`${cover.id}-title`} className="prayer-card__title">{cover.title}</h2>
-        </section>
-      )}
-
-      {prayers.map((card) => {
+      {prayerCards.map((card) => {
         const hasText = card.text.length > 0;
+        const showText = hasText && !card.textOnCard;
         return (
           <section
             key={card.id}
             id={card.id}
-            className={`prayer-section${hasText ? "" : " prayer-section--image-only"}`}
+            className={`prayer-section${showText ? "" : " prayer-section--image-only"}`}
             aria-labelledby={`${card.id}-title`}
           >
             <h2 id={`${card.id}-title`} className="prayer-section__title">{card.title}</h2>
             <div className="prayer-section__body">
               {hasText && (
-                <div className="prayer-section__text" lang={card.lang}>
+                <div className={showText ? "prayer-section__text" : "visually-hidden"} lang={card.lang}>
                   {card.text.map((line, i) => <p key={i}>{line}</p>)}
                 </div>
               )}
               <div className="prayer-section__media">
-                <CardImage card={card} sizes={hasText ? "(min-width: 900px) 420px, 92vw" : "(min-width: 900px) 820px, 92vw"} />
+                <CardImage card={card} sizes={showText ? "(min-width: 900px) 420px, 92vw" : "(min-width: 900px) 820px, 92vw"} />
               </div>
             </div>
           </section>

@@ -1241,6 +1241,8 @@ a.stat:hover { border-color: var(--sky-500); transform: translateY(-2px); }
 .prayer-section__text[lang="te"] p { line-height: 1.9; }
 .prayer-section__media { max-width: 440px; width: 100%; margin: 0 auto; }
 .prayer-section--image-only .prayer-section__media { max-width: 820px; }
+.panel .prayer-section--image-only .prayer-section__title { text-align: center; }
+.prayer-cards__intro + .prayer-section { border-top: 0; padding-top: 8px; }
 @media (min-width: 900px) {
   .prayer-section__body { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px; }
   .prayer-section__media { margin: 0; }
