@@ -20,8 +20,10 @@ export interface ServiceCategory {
   summary: string;
   /** The main list, shown with its count. */
   list: ServiceList;
-  /** Further lists shown on the same page (for example Formation). */
+  /** Further lists shown on the same page (for example Collaboration with Dioceses). */
   more?: ServiceList[];
+  /** Word used for the count on its card, singular and plural (default "institution" / "institutions"). */
+  unit?: [one: string, many: string];
 }
 
 export const institutesIntro = [
@@ -63,6 +65,16 @@ export const serviceCategories: ServiceCategory[] = [
         ["JMJ CBSE School", "Karunapuram, Pedda Pendial, TS"],
       ],
     },
+    more: [
+      {
+        title: "Collaboration with Dioceses",
+        note: "The JMJ Hyderabad Province is associated with five diocesan jurisdictions, as listed in the Congregation's JMJ India information.",
+        items: [
+          ["St. Mary's Hr. Secondary School", "Vidisha, Sagar, MP"],
+          ["Sr. Mary's Co-Ed School (CBSE)", "Timarni, Bhopal, MP"],
+        ],
+      },
+    ],
   },
   {
     slug: "healthcare",
@@ -80,6 +92,19 @@ export const serviceCategories: ServiceCategory[] = [
         ["JMJ Nursing Hostel", "Kurnool"],
       ],
     },
+    more: [
+      {
+        title: "Collaboration with Dioceses",
+        note: "The JMJ Hyderabad Province is associated with five diocesan jurisdictions, as listed in the Congregation's JMJ India information.",
+        items: [
+          ["Medicare General Hospital", "Warangal, TS"],
+          ["Father Colombo Medical Sciences", "Warangal, TS"],
+          ["PGF College of Nursing", "Suryapet, Nalgonda, TS"],
+          ["PGF College of Nursing Hostel", "Suryapet, Nalgonda, TS"],
+          ["Katra Hospital", "Katra, Jabalpur, MP"],
+        ],
+      },
+    ],
   },
   {
     slug: "social",
@@ -102,34 +127,26 @@ export const serviceCategories: ServiceCategory[] = [
     slug: "pastoral-evangelization",
     title: "Pastoral and Evangelization",
     icon: "church",
-    summary: "Pastoral ministry and evangelisation, formation houses and collaboration with the dioceses.",
+    summary: "Pastoral ministry and evangelisation through the JMJ Subodha Centre.",
     list: {
       title: "Pastoral and Evangelization",
       items: [["JMJ Subodha Centre", "Kurnool, AP"]],
     },
-    more: [
-      {
-        title: "Formation",
-        items: [
-          ["Aspirancy", "Somajiguda, Hyderabad"],
-          ["Postulancy (Combined)", "Moira, Goa"],
-          ["Novitiate (Combined)", "Mangalagiri, Guntur"],
-        ],
-      },
-      {
-        title: "Collaboration with Dioceses",
-        note: "The JMJ Hyderabad Province is associated with five diocesan jurisdictions, as listed in the Congregation's JMJ India information.",
-        items: [
-          ["Medicare General Hospital", "Warangal, TS"],
-          ["Father Colombo Medical Sciences", "Warangal, TS"],
-          ["PGF College of Nursing", "Suryapet, Nalgonda, TS"],
-          ["PGF College of Nursing Hostel", "Suryapet, Nalgonda, TS"],
-          ["St. Mary's Hr. Secondary School", "Vidisha, Sagar, MP"],
-          ["Sr. Mary's Co-Ed School (CBSE)", "Timarni, Bhopal, MP"],
-          ["Katra Hospital", "Katra, Jabalpur, MP"],
-        ],
-      },
-    ],
+  },
+  {
+    slug: "formation",
+    title: "Formation",
+    icon: "users",
+    summary: "The formation houses where young women begin their religious life as Sisters of JMJ.",
+    unit: ["house", "houses"],
+    list: {
+      title: "Formation",
+      items: [
+        ["Aspirancy", "Somajiguda, Hyderabad"],
+        ["Postulancy (Combined)", "Moira, Goa"],
+        ["Novitiate (Combined)", "Mangalagiri, Guntur"],
+      ],
+    },
   },
 ];
 

@@ -83,6 +83,7 @@ export const navigation: NavGroup[] = [
       { label: "Healthcare Apostolate", href: "/institutes-services/healthcare", icon: "health" },
       { label: "Social Apostolate", href: "/institutes-services/social", icon: "social" },
       { label: "Pastoral and Evangelization", href: "/institutes-services/pastoral-evangelization", icon: "church" },
+      { label: "Formation", href: "/institutes-services/formation", icon: "users" },
     ],
   },
   {

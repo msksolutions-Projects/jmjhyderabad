@@ -30,7 +30,7 @@ export function InstitutesServicesPage() {
     <>
       <Seo
         title={SECTION}
-        description="The institutions and services of JMJ Hyderabad Province: education, healthcare, social apostolate, and pastoral ministry and evangelisation."
+        description="The institutions and services of JMJ Hyderabad Province: education, healthcare, social apostolate, pastoral ministry and evangelisation, and formation."
         path={INSTITUTES_PATH}
       />
       <PageHeader eyebrow="JMJ Hyderabad Province" title={SECTION} />
@@ -45,7 +45,8 @@ export function InstitutesServicesPage() {
                 </span>
                 <span className="inst-card__title">{category.title}</span>
                 <span className="inst-card__count">
-                  {category.list.items.length} {category.list.items.length === 1 ? "institution" : "institutions"}
+                  {category.list.items.length}{" "}
+                  {(category.unit ?? ["institution", "institutions"])[category.list.items.length === 1 ? 0 : 1]}
                 </span>
                 <span className="inst-card__text">{category.summary}</span>
                 <span className="inst-card__more">
